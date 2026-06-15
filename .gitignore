@@ -1,0 +1,19 @@
+# Ignore python virtual environments
+backend/venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Ignore frontend dependencies and build outputs
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+.env*.local
+
+# CRITICAL: Ignore your local proxy data storage files
+backend/chat_history.db
+backend/chroma_db/
+
+# System specific files
+.DS_Store
+Thumbs.db
