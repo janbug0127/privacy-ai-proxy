@@ -2,6 +2,9 @@
 
 import { useState, useEffect, ChangeEvent } from 'react';
 
+// Centralized API configuration that falls back to your live Render instance
+const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || 'https://privacy-ai-proxy-backend.onrender.com';
+
 export default function Home() {
   const [messages, setMessages] = useState<{ role: 'user' | 'ai'; text: string }[]>([]);
   const [input, setInput] = useState('');
@@ -11,7 +14,7 @@ export default function Home() {
   useEffect(() => {
     async function loadHistory() {
       try {
-        const response = await fetch('http://localhost:8000/api/history?session_id=default_session');
+        const response = await fetch(`${BACKEND_URL}/api/history?session_id=default_session`);
         if (response.ok) {
           const historyData = await response.json();
           setMessages(historyData);
@@ -23,7 +26,7 @@ export default function Home() {
     loadHistory();
   }, []);
 
-  // --- NEW: UPLOAD DOCUMENT FILE EVENT HANDLER ---
+  // --- UPLOAD DOCUMENT FILE EVENT HANDLER ---
   const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
     const file = e.target.files[0];
@@ -33,7 +36,7 @@ export default function Home() {
     formData.append('file', file);
 
     try {
-      const response = await fetch('http://localhost:8000/api/upload', {
+      const response = await fetch(`${BACKEND_URL}/api/upload`, {
         method: 'POST',
         body: formData,
       });
@@ -60,7 +63,7 @@ export default function Home() {
     setMessages((prev) => [...prev, { role: 'ai', text: '' }]);
 
     try {
-      const response = await fetch('http://localhost:8000/api/stream', {
+      const response = await fetch(`${BACKEND_URL}/api/stream`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt: userPrompt, session_id: 'default_session' }),
@@ -96,15 +99,14 @@ export default function Home() {
       {/* Expanded Header with Upload Operations Control Bar */}
       <div className="border-b border-slate-700 pb-3 mb-4 flex justify-between items-center">
         <div>
-          <h1 className="text-xl font-bold">🛡️ Private AI Core Proxy</h1>
-          <p className="text-xs text-slate-400">SQL History + Active Vector Document Inspector Enabled</p>
+          <h1 className="text-xl font-bold">🛡️ Private AI Cloud Gateway</h1>
+          <p className="text-xs text-slate-400">SQLite History + ChromaDB Vector RAG + Groq Engine Active</p>
         </div>
         
         {/* Local Vector RAG File Upload Controller */}
         <div className="flex flex-col items-end gap-1">
           <label className="cursor-pointer bg-slate-800 hover:bg-slate-700 text-xs px-3 py-1.5 rounded-md border border-slate-600 font-semibold transition-colors">
             📁 Inspect Local File (.txt, .pdf)
-           {/* Changed accept to match both text and pdf mime/extensions */}
             <input type="file" accept=".txt, .pdf" onChange={handleFileUpload} className="hidden" />
           </label>
           <span className="text-[10px] text-slate-400 tracking-wide font-mono">{uploadStatus}</span>
@@ -116,7 +118,7 @@ export default function Home() {
           <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-2xl px-4 py-2 rounded-xl text-sm whitespace-pre-wrap ${msg.role === 'user' ? 'bg-blue-600' : 'bg-slate-800 border border-slate-700'}`}>
               <span className="block text-[10px] font-semibold text-slate-400 mb-1">
-                {msg.role === 'user' ? 'YOU' : 'SHIELDED LOCAL MODEL'}
+                {msg.role === 'user' ? 'YOU' : 'SHIELDED CLOUD MODEL'}
               </span>
               {msg.text}
             </div>
